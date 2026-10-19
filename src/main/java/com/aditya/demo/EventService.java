@@ -78,8 +78,10 @@ public class EventService {
 
         String sqlnext= """
                 UPDATE events
-                SET next_attempt_at=created_at+
-                """
+                SET next_attempt_at = created_at + (? * INTERVAL '1 second')
+                WHERE event_id=?
+                """;
+        jdbcTemplate.update(sqlnext,newtime,event.getEventId());
     }
     public int getRetryCount(EventRequest event){
         String sqlcount= """
@@ -87,8 +89,8 @@ public class EventService {
                 FROM events
                 WHERE event_id=?
                 """;
-        int time =jdbcTemplate.queryForObject(sqlcount,Integer.class,event.getEventId());
-        return time;
+        int retrycount =jdbcTemplate.queryForObject(sqlcount,Integer.class,event.getEventId());
+        return retrycount;
     }
 
 }

@@ -16,6 +16,9 @@ public class RetryScheduler {
     @Scheduled(fixedDelay = 1000)
     public void CheckForRetries(){
         System.out.println("RETRY SCHEDULER RUNNING");
+        String check= """
+                SELECT retrycoutn
+                """
 
 
 
