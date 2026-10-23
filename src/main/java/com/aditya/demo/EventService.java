@@ -92,6 +92,41 @@ public class EventService {
         int retrycount =jdbcTemplate.queryForObject(sqlcount,Integer.class,event.getEventId());
         return retrycount;
     }
+    public List<Event> getRetryableEvents() {
+
+        String sql = """
+        SELECT id,
+               event_id,
+               event_type,
+               destination_url,
+               payload,
+               status,
+               retry_count,
+               next_attempt_at
+        FROM events
+        WHERE status = 'PENDING'
+        AND next_attempt_at <= CURRENT_TIMESTAMP
+        ORDER BY id
+        """;
+
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+
+            Event event = new Event();
+
+            event.setId(rs.getLong("id"));
+            event.setEventId(rs.getString("event_id"));
+            event.setEventType(rs.getString("event_type"));
+            event.setDestinationUrl(
+                    rs.getString("destination_url")
+            );
+            event.setPayload(
+                    rs.getString("payload")
+            );
+
+            return event;
+        });
+    }
+
 
 }
 
