@@ -20,10 +20,15 @@ public class RetryScheduler {
     @Scheduled(fixedDelay = 1000)
     public void CheckForRetries(){
         System.out.println("RETRY SCHEDULER RUNNING");
-        List<Event> events= eventService.getRetryableEvents();
-        for (Event event: events){
+        List<EventRequest> events= eventService.getRetryableEvents
+                ();
+        for (EventRequest event: events){
             System.out.printf("RETRY READY"+ event.getEventId());
+            eventQueue.enqueue(event);
         }
+
+
+
 
 
 
